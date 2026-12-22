@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alarm Help (Demo)</title>
+<link rel="icon" href="assets/icons/AlarmHelp.png">
+<style>
+  body { margin: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; font-size: 13px; background: #f4f6f9; color: #111; }
+  header { background: linear-gradient(#6d8cb0, #4f6f95); color: #fff; padding: 10px 16px; display: flex; align-items: center; gap: 10px; }
+  header h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  .demo-note { background: #fff8c6; border-bottom: 1px solid #d6c76a; padding: 6px 16px; }
+  nav { display: flex; gap: 4px; padding: 8px 16px 0; border-bottom: 1px solid #b5c3d6; }
+  nav button { font: inherit; padding: 6px 14px; border: 1px solid #b5c3d6; border-bottom: none; background: #e4eaf3; cursor: pointer; }
+  nav button.active { background: #fff; font-weight: 600; }
+  main { background: #fff; margin: 0 16px 16px; border: 1px solid #b5c3d6; border-top: none; padding: 16px; min-height: 380px; }
+  table.info { border-collapse: collapse; margin-bottom: 14px; }
+  table.info td { padding: 3px 12px 3px 0; }
+  table.info td.k { color: #555; }
+  h2 { font-size: 15px; margin: 14px 0 6px; color: #2b4d78; }
+  ol, ul { margin-top: 4px; }
+  .tab { display: none; } .tab.active { display: block; }
+</style>
+</head>
+<body>
+<header><img src="assets/icons/AlarmHelp.png" alt=""><h1>Alarm Help</h1></header>
+<div class="demo-note">This is a demonstration Alarm Help page. The content below is sample text and is not approved operating guidance.</div>
+<nav>
+  <button class="active" data-tab="details">Alarm Details</button>
+  <button data-tab="response">Alarm Response</button>
+  <button data-tab="remarks">Alarm Remarks</button>
+</nav>
+<main>
+  <section id="details" class="tab active">
+    <table class="info">
+      <tr><td class="k">Module/Parameter:</td><td id="mp">-</td></tr>
+      <tr><td class="k">Description:</td><td id="desc">-</td></tr>
+      <tr><td class="k">Unit:</td><td id="unit">-</td></tr>
+      <tr><td class="k">Type:</td><td id="type">-</td></tr>
+      <tr><td class="k">Priority:</td><td id="priority">-</td></tr>
+      <tr><td class="k">Message:</td><td id="msg">-</td></tr>
+      <tr><td class="k">Alarm ID:</td><td id="alarm">-</td></tr>
+    </table>
+    <h2>Probable cause</h2>
+    <p>Sample text: the process value moved outside its configured alarm limit, or the associated equipment changed state.</p>
+    <h2>Consequence</h2>
+    <p>Sample text: if left uncorrected, the deviation may affect product quality, equipment or safety margins.</p>
+  </section>
+  <section id="response" class="tab">
+    <h2>Recommended actions</h2>
+    <ol>
+      <li>Sample text: verify the alarm on the associated control display.</li>
+      <li>Sample text: check the process value and trend for the affected module.</li>
+      <li>Sample text: take the corrective action defined by the operating procedure.</li>
+      <li>Sample text: inform the shift supervisor if the condition persists.</li>
+    </ol>
+  </section>
+  <section id="remarks" class="tab">
+    <h2>Remarks</h2>
+    <p>Sample text: no remarks are available for this alarm in the demonstration.</p>
+  </section>
+</main>
+<script>
+  const p = new URLSearchParams(location.search);
+  for (const k of ['mp', 'desc', 'unit', 'type', 'priority', 'msg', 'alarm']) {
+    const v = p.get(k);
+    if (v) document.getElementById(k).textContent = v;
+  }
+  if (p.get('mp')) document.title = 'Alarm Help (Demo) - ' + p.get('mp');
+  document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('active', x === b));
+    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.id === b.dataset.tab));
+  }));
+</script>
+</body>
+</html>

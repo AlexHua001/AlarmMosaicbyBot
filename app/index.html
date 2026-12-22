@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alarm Mosaic</title>
+<link rel="stylesheet" href="css/app.css">
+<link rel="icon" href="assets/icons/AlarmIcon_Critical.png">
+</head>
+<body class="theme-light">
+<div id="app">
+  <!-- Toolbar (R12.1, R12.2) -->
+  <div id="toolbar" role="toolbar" aria-label="Toolbar">
+    <div id="intervals" class="tb-group" aria-label="Container time interval"></div>
+    <span class="tb-sep"></span>
+    <button id="btn-now" class="tb-btn tb-now" title="Return to current time" aria-label="Return to current time">&gt;|</button>
+    <span class="tb-sep"></span>
+    <button id="btn-ack" class="tb-btn" disabled title="Acknowledge Alarm(s) (not available)" aria-label="Acknowledge Alarm(s)"><img src="assets/icons/AcknowledgeAlarm_16x16.png" alt=""></button>
+    <span id="sep-ack" class="tb-sep"></span>
+    <button id="btn-faceplate" class="tb-btn" disabled title="Faceplate Display (reserved)" aria-label="Faceplate Display"><img src="assets/icons/FaceplateButton.png" alt=""></button>
+    <button id="btn-control" class="tb-btn" disabled title="Control Display (reserved)" aria-label="Control Display"><img src="assets/icons/PrimaryControlPictureButton.png" alt=""></button>
+    <button id="btn-detail" class="tb-btn" disabled title="Detail Display (reserved)" aria-label="Detail Display"><img src="assets/icons/DisplayDetail_AM.png" alt=""></button>
+    <span class="tb-sep"></span>
+    <button id="btn-alarmhelp" class="tb-btn" disabled title="Alarm Help" aria-label="Alarm Help"><img src="assets/icons/AlarmHelp.png" alt=""></button>
+    <span class="tb-sep"></span>
+    <button id="btn-removefilter" class="tb-btn" disabled title="Remove all Characteristic filters" aria-label="Remove all Characteristic filters"><img src="assets/icons/RemoveFilter.png" alt=""></button>
+    <button id="btn-resetprefs" class="tb-btn" title="Reset all user preferences back to the system default values" aria-label="Reset user preferences"><img src="assets/icons/ResetUserPref_16x16.png" alt=""></button>
+    <span class="tb-sep"></span>
+    <button id="btn-settings" class="tb-btn" title="Application Settings" aria-label="Application Settings"><img src="assets/icons/Settings_16x16.png" alt=""></button>
+    <span class="tb-sep"></span>
+    <button id="btn-acthist" class="tb-btn tb-acthist" title="Toggle between updating view and Activation History view" aria-label="Activation History"><img src="assets/icons/ActHistView.png" alt=""></button>
+    <span class="tb-sep"></span>
+    <button id="btn-theme" class="tb-btn" title="Toggle between light and dark display themes" aria-label="Toggle theme"><img src="assets/icons/ToggleDarkDisplay_16x16.png" alt=""></button>
+    <button id="btn-help" class="tb-btn" disabled title="Help (later phase)" aria-label="Help"><img src="assets/icons/HelpIcon.png" alt=""></button>
+    <span class="tb-spacer"></span>
+    <span id="data-indicator" class="data-indicator" title="Data source"></span>
+    <button id="btn-open" class="tb-text-btn" title="Open an Excel demo data file">Open Excel...</button>
+    <input type="file" id="file-input" accept=".xlsx,.xls" hidden>
+  </div>
+
+  <!-- Status banner (R12.3 - R12.7) -->
+  <div id="banner" class="banner" hidden>
+    <span id="banner-hist-text" class="banner-seg" hidden></span>
+    <button id="banner-return" class="banner-btn" hidden>Return to updating view</button>
+    <span id="banner-sep" class="banner-sep" hidden>|</span>
+    <span id="banner-text" class="banner-seg" hidden></span>
+    <button id="banner-clear" class="banner-btn" hidden>Clear all filters</button>
+    <span class="tb-spacer"></span>
+    <button id="banner-close" class="banner-close" title="Close" aria-label="Close banner">&#10005;</button>
+  </div>
+
+  <div id="main">
+    <!-- Characteristic Filter region (R8) -->
+    <div id="char-pane" class="pane">
+      <div class="pane-title"><span>Characteristic Filter</span><button class="pin-btn" id="char-pin" title="Auto Hide" aria-label="Unpin Characteristic Filter"></button></div>
+      <div id="char-body" class="char-body"></div>
+    </div>
+    <div id="char-tab" class="autohide-tab vertical" hidden><span>Characteristic Filter</span></div>
+    <div id="vsplit" class="splitter vertical" title="Drag to resize"></div>
+
+    <div id="right">
+      <!-- Timeline Chart region (R6) -->
+      <div id="timeline-pane">
+        <div id="older" class="side-count" hidden></div>
+        <div id="timeline" class="timeline">
+          <div id="tl-top" class="tl-top"></div>
+          <div id="tl-plot" class="tl-plot"></div>
+          <div id="tl-watermark" class="tl-watermark" hidden aria-hidden="true">
+            <svg viewBox="0 0 120 120" width="140" height="140">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" stroke-width="7"/>
+              <line x1="60" y1="60" x2="60" y2="26" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+              <line x1="60" y1="60" x2="86" y2="75" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+              <circle cx="60" cy="60" r="4.5" fill="currentColor"/>
+            </svg>
+          </div>
+          <div id="tl-axis" class="tl-axis"></div>
+          <div id="rubber" class="rubber" hidden></div>
+        </div>
+        <div id="newer" class="side-count" hidden></div>
+      </div>
+      <div id="tl-scrollrow">
+        <div id="older-foot" class="side-foot"></div>
+        <div class="scroll-box" id="scroll-start"></div>
+        <div id="tl-scroll" class="tl-scroll"><div id="tl-scroll-inner"></div></div>
+        <div class="scroll-box" id="scroll-end"></div>
+        <div id="newer-foot" class="side-foot"></div>
+      </div>
+
+      <div id="hsplit" class="splitter horizontal" title="Drag to resize"></div>
+
+      <!-- Alarm List and Control Actions region (R10, R11) -->
+      <div id="lists">
+        <div id="alarmlist-pane" class="pane list-pane">
+          <div class="pane-title"><span>Alarm List</span><button class="pin-btn" id="alarmlist-pin" title="Auto Hide" aria-label="Unpin Alarm List"></button></div>
+          <div class="list-scroll" id="alarmlist-scroll">
+            <table id="alarmlist" class="grid">
+              <thead><tr id="alarmlist-head"></tr></thead>
+              <tbody id="alarmlist-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="list-split" class="splitter horizontal" title="Drag to resize" hidden></div>
+        <div id="calist-pane" class="pane list-pane" hidden>
+          <div class="pane-title"><span>Control Actions (Demo Data)</span><button class="pin-btn" id="calist-pin" title="Auto Hide" aria-label="Unpin Control Actions"></button></div>
+          <div class="list-scroll" id="calist-scroll">
+            <table id="calist" class="grid">
+              <thead><tr id="calist-head"></tr></thead>
+              <tbody id="calist-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div id="lists-tabs" class="autohide-bar">
+        <span id="alarmlist-tab" class="autohide-tab horizontal" hidden>Alarm List</span>
+        <span id="calist-tab" class="autohide-tab horizontal" title="Show Control Actions (Demo Data)">Control Actions (Demo Data)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status bar (R12.8, R12.9) -->
+  <div id="statusbar">
+    <span id="sb-total">Total Alarms: 0</span>
+    <span id="sb-unack">Unacknowledged: [0]</span>
+    <span id="sb-span">Time Span: 00:00:00</span>
+    <span id="sb-interval">Container Time Interval: 00:01:00</span>
+    <span class="tb-spacer"></span>
+    <span id="sb-server" class="sb-clickable" title="Click to select Event Chronicle Server node">Connected to Demo Data</span>
+    <span id="sb-user">User name: OPERATOR</span>
+    <span id="sb-clock"></span>
+  </div>
+</div>
+
+<div id="tooltip" class="tooltip" hidden></div>
+<div id="ctxmenu" class="ctxmenu" hidden></div>
+<div id="message" class="message" hidden></div>
+<!-- Phase 3: Application Settings dialog (R13.1-R13.3) -->
+<div id="settings-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="settings-title">
+  <div class="modal-win settings-win">
+    <div class="modal-header">
+      <span id="settings-title">Application Settings</span>
+      <button type="button" class="modal-close" id="settings-close" aria-label="Close">&#10005;</button>
+    </div>
+    <div class="modal-tabs" role="tablist">
+      <button type="button" class="modal-tab active" data-tab="alarms" role="tab" aria-selected="true">Alarms</button>
+      <button type="button" class="modal-tab" data-tab="characteristics" role="tab" aria-selected="false">Alarm Characteristics</button>
+    </div>
+    <div class="modal-body">
+      <div class="tab-panel" id="tab-alarms" role="tabpanel">
+        <div class="set-group">
+          <label class="set-check">
+            <input type="checkbox" id="set-allow-ack">
+            <span>Allow alarms to be acknowledged from this application</span>
+          </label>
+          <div class="set-hint">Acknowledgement is not available in this demo; this setting has no operational effect yet.</div>
+          <label class="set-check" style="margin-top:8px">
+            <input type="checkbox" id="set-blink">
+            <span>Blink alarm icons to indicate unacknowledged alarms</span>
+          </label>
+          <div class="set-hint">Applies to active and inactive unacknowledged alarms in the live view only.</div>
+        </div>
+
+        <div class="set-group">
+          <div class="set-group-title">Alarm Priority Icons</div>
+          <div class="set-hint">Click a priority row or "Change Icon..." to choose an icon from the library.</div>
+          <table class="priority-icon-table">
+            <thead>
+              <tr>
+                <th>Priority</th>
+                <th>Active UnAck</th>
+                <th>Active Ack</th>
+                <th>Inactive UnAck</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="set-priority-rows"></tbody>
+          </table>
+        </div>
+
+        <div class="set-group">
+          <div class="set-group-title">Alarm List Columns</div>
+          <div class="set-hint">Select which columns are visible in the Alarm List (at least one column must remain visible).</div>
+          <div id="set-columns-grid" class="set-columns-grid"></div>
+          <div id="set-columns-warn" class="set-warn" hidden>At least one column must remain visible.</div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-characteristics" role="tabpanel" hidden>
+        <div class="set-group">
+          <div class="set-group-title">Characteristic Filter Region</div>
+          <div class="set-hint">Select which characteristics appear in the Characteristic Filter region. Unchecking a characteristic hides it from the panel without hiding any alarms.</div>
+          <div id="set-chars-list" class="set-chars-list"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="modal-footer-left">
+        <button type="button" class="dlg-btn" id="settings-restore">Restore from Config File</button>
+        <span id="settings-source-note" class="set-source-note"></span>
+      </div>
+      <div class="modal-footer-right">
+        <button type="button" class="dlg-btn dlg-primary" id="settings-ok">OK</button>
+        <button type="button" class="dlg-btn" id="settings-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Phase 3: Alarm Priority Icon Selection sub-dialog (R7.7) -->
+<div id="icon-picker-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="icon-picker-title">
+  <div class="modal-win icon-picker-win">
+    <div class="modal-header">
+      <span id="icon-picker-title">Alarm Priority Icon Selection</span>
+      <button type="button" class="modal-close" id="icon-picker-close" aria-label="Close">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <div class="picker-top-row">
+        <button type="button" class="picker-default-btn" id="picker-default-btn"></button>
+        <div class="picker-preview" id="picker-preview"></div>
+      </div>
+      <div class="picker-grid" id="picker-grid"></div>
+    </div>
+    <div class="modal-footer">
+      <div class="modal-footer-left"><span class="set-hint" style="margin:0">Icons from DeltaV OOB icon library</span></div>
+      <div class="modal-footer-right">
+        <button type="button" class="dlg-btn dlg-primary" id="icon-picker-ok">OK</button>
+        <button type="button" class="dlg-btn" id="icon-picker-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Phase 3: Set Event Chronicle Server dialog (R13.5) -->
+<div id="ec-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="ec-title">
+  <div class="modal-win ec-win">
+    <div class="modal-header">
+      <span id="ec-title">Set Event Chronicle Server</span>
+      <button type="button" class="modal-close" id="ec-close" aria-label="Close">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <label class="ec-label" for="ec-node-select">Events Data Server:</label>
+      <select id="ec-node-select" class="ec-select"></select>
+      <label class="set-check" style="margin-top:10px">
+        <input type="checkbox" id="ec-save-default" checked>
+        <span>Save as default</span>
+      </label>
+    </div>
+    <div class="modal-footer">
+      <div class="modal-footer-left"></div>
+      <div class="modal-footer-right">
+        <button type="button" class="dlg-btn dlg-primary" id="ec-ok">OK</button>
+        <button type="button" class="dlg-btn" id="ec-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Phase 3: Settings saved reload prompt -->
+<div id="reload-notice" class="reload-notice" hidden role="status">
+  <span id="reload-notice-text">Application Settings saved. Reload the application for changes to take effect.</span>
+  <button type="button" class="dlg-btn dlg-primary" id="reload-now-btn">Reload Now</button>
+  <button type="button" class="dlg-btn" id="reload-later-btn">Later</button>
+</div>
+
+
+<script src="vendor/xlsx.full.min.js"></script>
+<script>
+// ES modules are used when served over http(s); Chrome blocks ES modules opened via file://, so use the bundle there.
+if (location.protocol === 'file:') {
+  document.write('<script src="js/bundle.js"><\/script>');
+} else {
+  var s = document.createElement('script'); s.type = 'module'; s.src = 'js/app.js'; document.head.appendChild(s);
+}
+</script>
+</body>
+</html>

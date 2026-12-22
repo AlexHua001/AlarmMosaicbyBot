@@ -1,0 +1,34 @@
+{
+  "_comment": "System-wide settings (R13.1-R13.3) plus demo settings. Edit and reload the page. Changes saved in the Application Settings dialog are stored in the browser as an overlay and take effect after reload; modifying this file discards any older browser overlay. demoTimeMode: 'auto' = use demoReferenceTime as the fixed current time when the demo-data file is loaded, real clock otherwise; 'reference' = always fix current time at demoReferenceTime; 'asis' = real clock; 'shift' = shift data times to now. historyHideShelvedSuppressedOos: true hides shelved/suppressed/out-of-service alarms in Activation History view as well as live view; set false to show all Active transitions in history.",
+  "allowAcknowledge": false,
+  "blinkUnacknowledged": false,
+  "priorityIcons": {
+    "Critical": "default",
+    "Warning": "default",
+    "Advisory": "default"
+  },
+  "alarmListColumns": [
+    "Ack",
+    "DateTime",
+    "Unit",
+    "ModuleParameter",
+    "Description",
+    "Type",
+    "Message",
+    "Help",
+    "Priority"
+  ],
+  "characteristics": [
+    "Priority",
+    "Type",
+    "PlantArea",
+    "Unit",
+    "Classification",
+    "Source",
+    "Display"
+  ],
+  "userName": "OPERATOR",
+  "demoTimeMode": "auto",
+  "demoReferenceTime": "2026-12-21T04:00:00.000Z",
+  "historyHideShelvedSuppressedOos": true
+}
