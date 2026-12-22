@@ -12,38 +12,10 @@ An H5 browser app that runs in Chrome and replicates the alarm display of Emerso
 ```
 app/         应用程序 / the application (index.html, js/, css/, assets/, config/, vendor/, sample/, tools/, start.sh, start.bat)
 demo-data/   演示数据 / demo data (alarm_demo_data.xlsx and its generator/validator scripts)
-_upload_tmp/ 二进制文件的临时上传包（见下文）/ temporary upload package of the binary files (see below)
 ```
 
 详细说明见 `app/README.md`（中文）和 `demo-data/README.md`。
 See `app/README.md` (Chinese) and `demo-data/README.md` for details.
-
-## 还原二进制文件 / Restore the binary files
-
-`app/assets/icons/` 下的 96 个 PNG 图标和 3 个 Excel 文件（`demo-data/alarm_demo_data.xlsx`、`app/sample/alarm_demo_data.xlsx`、`app/sample/alarm_demo_data_flood.xlsx`）以 base64 分块形式存放在 `_upload_tmp/` 中。另外，`app/vendor/xlsx.full.min.js` 和 `app/start.bat` 虽然已作为文本上传，但上传时内容被改动（前者中的 HTML 实体（如引号实体）被解码，后者的 Windows 换行 CRLF 变成了 LF），所以这两个文件的原始版本也放进了同一个压缩包，解压后会覆盖为原样。压缩包共 101 个文件。首次使用前，在仓库根目录执行：
-
-The 96 PNG icons under `app/assets/icons/` and the 3 Excel files (`demo-data/alarm_demo_data.xlsx`, `app/sample/alarm_demo_data.xlsx`, `app/sample/alarm_demo_data_flood.xlsx`) are stored as split base64 chunks in `_upload_tmp/`. In addition, `app/vendor/xlsx.full.min.js` and `app/start.bat` were uploaded as text but were altered in transit (HTML entities (such as the entity for a quote character) were decoded in the former, and CRLF line endings became LF in the latter), so their original versions are included in the same archive and overwrite the altered copies when extracted. The archive holds 101 files in total. Before first use, run from the repository root:
-
-```sh
-# macOS
-cat _upload_tmp/binaries.tar.gz.b64.part* | base64 -D | tar -xzf -
-# Linux
-cat _upload_tmp/binaries.tar.gz.b64.part* | base64 -d | tar -xzf -
-# 校验 / verify
-shasum -a 256 -c _upload_tmp/manifest.sha256     # macOS
-sha256sum -c _upload_tmp/manifest.sha256         # Linux
-```
-
-Windows（PowerShell）/ Windows (PowerShell):
-
-```powershell
-$b64 = (Get-ChildItem _upload_tmp\binaries.tar.gz.b64.part* | Sort-Object Name | ForEach-Object { Get-Content $_.FullName -Raw }) -join ''
-[IO.File]::WriteAllBytes("$PWD\binaries.tar.gz", [Convert]::FromBase64String($b64))
-tar -xzf binaries.tar.gz
-```
-
-`demo-data/alarm_demo_data.xlsx` 的 MD5 应为 `395413d85894e860f2b4aa37a6663daa`。
-The MD5 of `demo-data/alarm_demo_data.xlsx` should be `395413d85894e860f2b4aa37a6663daa`.
 
 ## 运行 / How to run
 
