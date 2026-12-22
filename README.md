@@ -20,9 +20,9 @@ See `app/README.md` (Chinese) and `demo-data/README.md` for details.
 
 ## 还原二进制文件 / Restore the binary files
 
-`app/assets/icons/` 下的 96 个 PNG 图标和 3 个 Excel 文件（`demo-data/alarm_demo_data.xlsx`、`app/sample/alarm_demo_data.xlsx`、`app/sample/alarm_demo_data_flood.xlsx`）以 base64 分块形式存放在 `_upload_tmp/` 中。另外，`app/vendor/xlsx.full.min.js` 和 `app/start.bat` 虽然已作为文本上传，但上传时内容被改动（前者的 `"` 等 HTML 实体被解码，后者的 Windows 换行 CRLF 变成了 LF），所以这两个文件的原始版本也放进了同一个压缩包，解压后会覆盖为原样。压缩包共 101 个文件。首次使用前，在仓库根目录执行：
+`app/assets/icons/` 下的 96 个 PNG 图标和 3 个 Excel 文件（`demo-data/alarm_demo_data.xlsx`、`app/sample/alarm_demo_data.xlsx`、`app/sample/alarm_demo_data_flood.xlsx`）以 base64 分块形式存放在 `_upload_tmp/` 中。另外，`app/vendor/xlsx.full.min.js` 和 `app/start.bat` 虽然已作为文本上传，但上传时内容被改动（前者中的 HTML 实体（如引号实体）被解码，后者的 Windows 换行 CRLF 变成了 LF），所以这两个文件的原始版本也放进了同一个压缩包，解压后会覆盖为原样。压缩包共 101 个文件。首次使用前，在仓库根目录执行：
 
-The 96 PNG icons under `app/assets/icons/` and the 3 Excel files (`demo-data/alarm_demo_data.xlsx`, `app/sample/alarm_demo_data.xlsx`, `app/sample/alarm_demo_data_flood.xlsx`) are stored as split base64 chunks in `_upload_tmp/`. In addition, `app/vendor/xlsx.full.min.js` and `app/start.bat` were uploaded as text but were altered in transit (HTML entities such as `"` were decoded in the former, and CRLF line endings became LF in the latter), so their original versions are included in the same archive and overwrite the altered copies when extracted. The archive holds 101 files in total. Before first use, run from the repository root:
+The 96 PNG icons under `app/assets/icons/` and the 3 Excel files (`demo-data/alarm_demo_data.xlsx`, `app/sample/alarm_demo_data.xlsx`, `app/sample/alarm_demo_data_flood.xlsx`) are stored as split base64 chunks in `_upload_tmp/`. In addition, `app/vendor/xlsx.full.min.js` and `app/start.bat` were uploaded as text but were altered in transit (HTML entities (such as the entity for a quote character) were decoded in the former, and CRLF line endings became LF in the latter), so their original versions are included in the same archive and overwrite the altered copies when extracted. The archive holds 101 files in total. Before first use, run from the repository root:
 
 ```sh
 # macOS
